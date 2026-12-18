@@ -459,7 +459,13 @@ export default function App() {
           <div><strong>PLANT 2</strong><span>PDCA BOARD</span></div>
         </div>
         <div className="sidebar-ogsm">
-          <img src={ogsmUrl} alt="Corporate OGSM" />
+          <div className="sidebar-ogsm-fallback" aria-hidden="true">
+            <strong>OGSM</strong>
+            <span>PLANT 2</span>
+          </div>
+          <img src={ogsmUrl} alt="Corporate OGSM" loading="eager" onError={(event) => {
+            event.currentTarget.hidden = true;
+          }} />
         </div>
         <nav>
           {pages.map((item) => (
@@ -860,12 +866,50 @@ function PlantNeedsPage({ rows, onAdd, onEdit, onDelete }: {
 function VisionPage({ rows, onAdd, onEdit, onDelete }: {
   rows: VisionItem[]; onAdd: () => void; onEdit: (item: VisionItem) => void; onDelete: (item: VisionItem) => void;
 }) {
+  const sortedRows = [...rows].sort((a, b) => a.sortOrder - b.sortOrder);
+  const letterRows = sortedRows.length
+    ? sortedRows
+    : [
+      { id: -1, title: "P", text: "", sortOrder: 1 },
+      { id: -2, title: "L", text: "", sortOrder: 2 },
+      { id: -3, title: "A", text: "", sortOrder: 3 },
+      { id: -4, title: "N", text: "", sortOrder: 4 },
+      { id: -5, title: "T", text: "", sortOrder: 5 },
+      { id: -6, title: "2", text: "", sortOrder: 6 },
+    ];
+
   return (
     <section className="vision-page">
-      <div className="vision-heading"><div><p>OUR VISION</p><h2>URC Vision</h2><span>Nội dung được lưu trong SharePoint list và có thể chỉnh sửa.</span></div><button className="primary" onClick={onAdd}>+ Add vision item</button></div>
+      <div className="vision-heading">
+        <div>
+          <p>OUR VISION</p>
+          <h2>Plant 2 Vision</h2>
+          <span>Nội dung được lưu trong SharePoint list và có thể chỉnh sửa.</span>
+        </div>
+        <button className="primary" onClick={onAdd}>+ Add vision item</button>
+      </div>
+      <div className="vision-wordmark" aria-label="Plant 2 Vision">
+        {letterRows.map((item, index) => (
+          <span key={item.id} className={`vision-letter vision-letter-${index % 6}`}>
+            {item.title.trim().toUpperCase()}
+          </span>
+        ))}
+      </div>
       <div className="vision-grid">
-        {[...rows].sort((a, b) => a.sortOrder - b.sortOrder).map((item) => (
-          <article key={item.id} className="vision-card"><span>{String(item.sortOrder).padStart(2, "0")}</span><h3>{item.title}</h3><p>{item.text}</p><footer><button onClick={() => onEdit(item)}>Edit</button><button className="delete-action" onClick={() => onDelete(item)}>Delete</button></footer></article>
+        {letterRows.map((item, index) => (
+          <article key={item.id} className="vision-card">
+            <span className={`vision-card-letter vision-letter-${index % 6}`}>{item.title.trim().toUpperCase()}</span>
+            <div>
+              <h3>{item.title.trim().toUpperCase()}</h3>
+              <p>{item.text || "Nhập nội dung tầm nhìn cho mục này."}</p>
+            </div>
+            {item.id > 0 && (
+              <footer>
+                <button onClick={() => onEdit(item as VisionItem)}>Edit</button>
+                <button className="delete-action" onClick={() => onDelete(item as VisionItem)}>Delete</button>
+              </footer>
+            )}
+          </article>
         ))}
       </div>
     </section>
