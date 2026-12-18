@@ -458,15 +458,6 @@ export default function App() {
         <div className="brand">
           <div><strong>PLANT 2</strong><span>PDCA BOARD</span></div>
         </div>
-        <div className="sidebar-ogsm">
-          <div className="sidebar-ogsm-fallback" aria-hidden="true">
-            <strong>OGSM</strong>
-            <span>PLANT 2</span>
-          </div>
-          <img src={ogsmUrl} alt="Corporate OGSM" loading="eager" onError={(event) => {
-            event.currentTarget.hidden = true;
-          }} />
-        </div>
         <nav>
           {pages.map((item) => (
             <button key={item.id} className={page === item.id ? "active" : ""} onClick={() => setPage(item.id)}>
@@ -474,6 +465,7 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <SidebarOgsm />
         <div className="sidebar-footer">
           <div className="avatar">P2</div>
           <div><strong>Plant 2</strong><span>{yearFilter}</span></div>
@@ -973,6 +965,27 @@ function VisionModal({ item, onClose, onSave }: {
         </div>
         <div className="modal-actions"><button type="button" onClick={onClose}>Cancel</button><button className="primary" type="submit">Save vision</button></div>
       </form>
+    </div>
+  );
+}
+
+function SidebarOgsm() {
+  const [imageState, setImageState] = useState<"loading" | "loaded" | "error">("loading");
+  return (
+    <div className="sidebar-ogsm" data-state={imageState}>
+      <div className="sidebar-ogsm-fallback" aria-hidden="true">
+        <strong>OGSM</strong>
+        <span>PLANT 2</span>
+      </div>
+      {imageState !== "error" && (
+        <img
+          src={ogsmUrl}
+          alt="Corporate OGSM"
+          loading="eager"
+          onLoad={() => setImageState("loaded")}
+          onError={() => setImageState("error")}
+        />
+      )}
     </div>
   );
 }

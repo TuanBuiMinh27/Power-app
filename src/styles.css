@@ -34,7 +34,8 @@ button { cursor: pointer; }
 .brand strong { font-size: 20px; letter-spacing: 1px; }
 .brand span { font-size: 13px; letter-spacing: 1.8px; opacity: .8; }
 .sidebar-ogsm { position: relative; margin: 12px 10px 4px; padding: 6px; border: 1px solid rgba(255,255,255,.18); border-radius: 10px; background: rgba(255,255,255,.96); box-shadow: 0 6px 18px rgba(38,8,8,.18); overflow: hidden; }
-.sidebar-ogsm img { position: relative; z-index: 2; display: block; width: 100%; height: auto; border-radius: 5px; object-fit: contain; }
+.sidebar-ogsm img { position: relative; z-index: 2; display: block; width: 100%; height: auto; border-radius: 5px; object-fit: contain; opacity: 0; transition: opacity .2s ease; }
+.sidebar-ogsm[data-state="loaded"] img { opacity: 1; }
 .sidebar-ogsm-fallback { position: absolute; inset: 6px; display: grid; place-content: center; text-align: center; border-radius: 5px; background: linear-gradient(135deg,#fff8f1 0%,#f7e6dd 100%); color: #a71c1c; }
 .sidebar-ogsm-fallback strong { font-size: 24px; letter-spacing: 5px; }.sidebar-ogsm-fallback span { margin-top: 4px; color: #6f7074; font-size: 10px; font-weight: 800; letter-spacing: 2px; }
 .topbar-logo { width: 72px; height: 46px; object-fit: contain; border-radius: 6px; background: #fff; margin-right: 14px; }
