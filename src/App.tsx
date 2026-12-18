@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { getContext } from "@microsoft/power-apps/app";
 import logoUrl from "./assets/logo-urc.jpg";
-import ogsmUrl from "./assets/corporate-ogsm.png";
+import ogsmUrl from "./assets/corporate-ogsm.png?inline";
 import { actionItems as seedActions, masterTasks as seedTasks, scoreRows as seedScoreRows } from "./data";
 import {
   deleteAction as deleteSharePointAction, deletePillarTeam as deleteSharePointPillarTeam,
