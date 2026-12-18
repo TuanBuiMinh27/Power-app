@@ -17,7 +17,7 @@ import type {
 type Page = "home" | "dashboard" | "master" | "plan90" | "actions" | "pillarTeam" | "plantNeeds" | "vision";
 
 const pages: { id: Page; label: string; icon: string }[] = [
-  { id: "home", label: "Trang chủ", icon: "⌂" },
+  { id: "home", label: "Home", icon: "⌂" },
   { id: "dashboard", label: "Dashboard", icon: "▦" },
   { id: "master", label: "Master Plan", icon: "◎" },
   { id: "plan90", label: "90 Days Plan", icon: "▦" },
@@ -138,14 +138,14 @@ export default function App() {
       .then((context) => {
         const userPrincipalName = context.user.userPrincipalName?.trim();
         if (!userPrincipalName) {
-          setLoginError("Không nhận được tài khoản Microsoft 365. Hãy mở ứng dụng trong Power Apps bằng tài khoản được cấp quyền.");
+          setLoginError("No Microsoft 365 account was received. Open the app in Power Apps with an authorized account.");
           return;
         }
         setAuthenticatedUser(userPrincipalName);
       })
       .catch((error: unknown) => {
         console.error("Unable to read the signed-in Power Apps user context.", error);
-        setLoginError("Không thể xác minh tài khoản. Hãy mở ứng dụng trong Power Apps bằng tài khoản Microsoft 365 được cấp quyền.");
+        setLoginError("Unable to verify the account. Open the app in Power Apps with an authorized Microsoft 365 account.");
       })
       .finally(() => setAuthChecking(false));
   }
@@ -170,7 +170,7 @@ export default function App() {
         if (data.portalErrors.length) setDataError(data.portalErrors.join(" "));
       } catch (error) {
         console.error("Unable to load SharePoint data.", error);
-        if (active) setDataError(error instanceof Error ? error.message : "Không thể tải dữ liệu SharePoint.");
+        if (active) setDataError(error instanceof Error ? error.message : "Unable to load SharePoint data.");
       } finally {
         if (active) setDataLoading(false);
       }
@@ -238,7 +238,7 @@ export default function App() {
       .then((data) => setTasks(data.tasks))
       .catch((error: unknown) => {
         console.error("Unable to save Master Plan.", error);
-        setDataError(error instanceof Error ? error.message : "Không thể lưu Master Plan.");
+        setDataError(error instanceof Error ? error.message : "Unable to save the Master Plan.");
       });
   }
 
@@ -254,7 +254,7 @@ export default function App() {
       .then((data) => setActions(data.actions))
       .catch((error: unknown) => {
         console.error("Unable to save Action Plan.", error);
-        setDataError(error instanceof Error ? error.message : "Không thể lưu Action Plan.");
+        setDataError(error instanceof Error ? error.message : "Unable to save the Action Plan.");
       });
   }
 
@@ -270,7 +270,7 @@ export default function App() {
       .then((data) => setKpis(data.kpis))
       .catch((error: unknown) => {
         console.error("Unable to save KPI.", error);
-        setDataError(error instanceof Error ? error.message : "Không thể lưu KPI.");
+        setDataError(error instanceof Error ? error.message : "Unable to save the KPI.");
       });
   }
 
@@ -283,7 +283,7 @@ export default function App() {
         .then((data) => setScoreRows(data.scores))
         .catch((error: unknown) => {
           console.error("Unable to save Scorecard.", error);
-          setDataError(error instanceof Error ? error.message : "Không thể lưu Scorecard.");
+          setDataError(error instanceof Error ? error.message : "Unable to save the Scorecard.");
         });
     }, 250);
   }
@@ -296,7 +296,7 @@ export default function App() {
     }).map(savePillarTeam))
       .then(loadSharePointData)
       .then((data) => setPillarTeam(data.pillarTeam))
-      .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Không thể lưu Pillar Team."));
+      .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Unable to save Pillar Team."));
   }
 
   function savePlantNeedsData(next: PlantNeed[]) {
@@ -307,7 +307,7 @@ export default function App() {
     }).map(savePlantNeed))
       .then(loadSharePointData)
       .then((data) => setPlantNeeds(data.plantNeeds))
-      .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Không thể lưu Business of Plant Needs."));
+      .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Unable to save Business of Plant Needs."));
   }
 
   function saveVisionData(next: VisionItem[]) {
@@ -318,7 +318,7 @@ export default function App() {
     }).map(saveVision))
       .then(loadSharePointData)
       .then((data) => setVision(data.vision))
-      .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Không thể lưu Our Vision."));
+      .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Unable to save Our Vision."));
   }
 
   function updateTaskStatus(id: number, status: TaskStatus) {
@@ -344,7 +344,7 @@ export default function App() {
       setTasks((current) => current.filter((candidate) => candidate.id !== task.id));
     } catch (error) {
       console.error("Unable to delete Master Plan item.", error);
-      setDataError(error instanceof Error ? error.message : "Không thể xóa mục Master Plan.");
+      setDataError(error instanceof Error ? error.message : "Unable to delete the Master Plan item.");
     } finally {
       setDeletingRecordKeys((current) => {
         const next = new Set(current);
@@ -365,7 +365,7 @@ export default function App() {
       setActions((current) => current.filter((candidate) => candidate.id !== item.id));
     } catch (error) {
       console.error("Unable to delete Action Plan item.", error);
-      setDataError(error instanceof Error ? error.message : "Không thể xóa Action Plan.");
+      setDataError(error instanceof Error ? error.message : "Unable to delete the Action Plan item.");
     } finally {
       setDeletingRecordKeys((current) => {
         const next = new Set(current);
@@ -382,7 +382,7 @@ export default function App() {
       await deleteSharePointPillarTeam(item);
       setPillarTeam((current) => current.filter((candidate) => candidate.id !== item.id));
     } catch (error) {
-      setDataError(error instanceof Error ? error.message : "Không thể xóa Pillar Team.");
+      setDataError(error instanceof Error ? error.message : "Unable to delete the Pillar Team item.");
     }
   }
 
@@ -392,7 +392,7 @@ export default function App() {
       await deleteSharePointPlantNeed(item);
       setPlantNeeds((current) => current.filter((candidate) => candidate.id !== item.id));
     } catch (error) {
-      setDataError(error instanceof Error ? error.message : "Không thể xóa Business of Plant Needs.");
+      setDataError(error instanceof Error ? error.message : "Unable to delete the Plant Needs item.");
     }
   }
 
@@ -402,7 +402,7 @@ export default function App() {
       await deleteSharePointVision(item);
       setVision((current) => current.filter((candidate) => candidate.id !== item.id));
     } catch (error) {
-      setDataError(error instanceof Error ? error.message : "Không thể xóa Our Vision.");
+      setDataError(error instanceof Error ? error.message : "Unable to delete the Vision item.");
     }
   }
 
@@ -438,13 +438,13 @@ export default function App() {
           <div className="login-heading">
             <p>PLANT 2 PORTAL</p>
             <h1>PDCA Board</h1>
-            <span>Đăng nhập bằng tài khoản Microsoft 365</span>
+            <span>Sign in with your Microsoft 365 account</span>
           </div>
           <button className="login-button" onClick={loginWithUrcAccount} disabled={authChecking}>
-            {authChecking ? "Đang xác minh…" : "Đăng nhập bằng email URC"}
+            {authChecking ? "Verifying…" : "Sign in with URC email"}
           </button>
           <div className={loginError ? "login-error" : "login-status"} role="status" aria-live="polite">
-            {loginError || "Bấm vào nút trên để xác minh tài khoản Microsoft 365 của URC."}
+            {loginError || "Click the button above to verify your URC Microsoft 365 account."}
           </div>
           <footer>URC Vietnam · ISCE 2026</footer>
         </section>
@@ -533,7 +533,7 @@ export default function App() {
             <span className="current-user" title={authenticatedUser}>{authenticatedUser}</span>
           </div>
         </header>
-        {dataLoading && <div className="data-status" role="status">Đang tải dữ liệu SharePoint…</div>}
+        {dataLoading && <div className="data-status" role="status">Loading SharePoint data…</div>}
         {dataError && <div className="data-error" role="alert">{dataError}</div>}
 
         {page === "home" && (
@@ -792,17 +792,17 @@ function HomePage({ openDashboard, openPillarTeam, openPlantNeeds, openVision }:
   openDashboard: () => void; openPillarTeam: () => void; openPlantNeeds: () => void; openVision: () => void;
 }) {
   const cards = [
-    { title: "Dashboard", text: "Theo dõi KPI, tiến độ PDCA và action plan.", action: openDashboard, icon: "▦", tone: "blue" },
-    { title: "Pillar Team", text: "Danh sách đội ngũ, trách nhiệm và năng lực.", action: openPillarTeam, icon: "♟", tone: "red" },
-    { title: "Business of Plant Needs", text: "ISC Strategies, ISC Targets và SL1 Targets.", action: openPlantNeeds, icon: "▤", tone: "gold" },
-    { title: "Our Vision", text: "Tầm nhìn, sứ mệnh và mục tiêu của URC.", action: openVision, icon: "✦", tone: "green" },
+    { title: "Dashboard", text: "Track KPIs, PDCA progress, and action plans.", action: openDashboard, icon: "▦", tone: "blue" },
+    { title: "Pillar Team", text: "View team members, responsibilities, and capability status.", action: openPillarTeam, icon: "♟", tone: "red" },
+    { title: "Business of Plant Needs", text: "Review ISC Strategies, ISC Targets, and SL1 Targets.", action: openPlantNeeds, icon: "▤", tone: "gold" },
+    { title: "Our Vision", text: "Review URC's vision, mission, and objectives.", action: openVision, icon: "✦", tone: "green" },
   ];
   return (
     <section className="home-page">
       <div className="home-hero">
         <p>PLANT 2 · URC VIETNAM</p>
         <h2>Plant 2 Portal</h2>
-        <span>Chọn một mục để xem và cập nhật dữ liệu trên SharePoint.</span>
+        <span>Select a section to view or update SharePoint data.</span>
       </div>
       <div className="home-grid">
         {cards.map((card) => (
@@ -810,7 +810,7 @@ function HomePage({ openDashboard, openPillarTeam, openPlantNeeds, openVision }:
             <span className="home-card-icon">{card.icon}</span>
             <strong>{card.title}</strong>
             <small>{card.text}</small>
-            <b>Mở nội dung →</b>
+            <b>Open section →</b>
           </button>
         ))}
       </div>
@@ -876,7 +876,7 @@ function VisionPage({ rows, onAdd, onEdit, onDelete }: {
         <div>
           <p>OUR VISION</p>
           <h2>Plant 2 Vision</h2>
-          <span>Nội dung được lưu trong SharePoint list và có thể chỉnh sửa.</span>
+          <span>Content is stored in a SharePoint list and can be edited.</span>
         </div>
         <button className="primary" onClick={onAdd}>+ Add vision item</button>
       </div>
@@ -893,7 +893,7 @@ function VisionPage({ rows, onAdd, onEdit, onDelete }: {
             <span className={`vision-card-letter vision-letter-${index % 6}`}>{item.title.trim().toUpperCase()}</span>
             <div>
               <h3>{item.title.trim().toUpperCase()}</h3>
-              <p>{item.text || "Nhập nội dung tầm nhìn cho mục này."}</p>
+              <p>{item.text || "Enter the vision content for this item."}</p>
             </div>
             {item.id > 0 && (
               <footer>
