@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "appId": "84849f2b-960c-4042-8550-da877e0f5d34",
+  "appDisplayName": "Plant 2 - PDCA Board",
+  "region": "prod",
+  "environmentId": "9df6d04c-8d68-e8ee-a2fd-4c8c779ccb85",
+  "description": "ISCE 2026 Plant 2 PDCA board dashboard",
+  "buildPath": "dist",
+  "buildEntryPoint": "index.html",
+  "localAppUrl": "http://localhost:3000",
+  "logoPath": "Default",
+  "connectionReferences": {
+    "cac80e1a-e6ff-425d-af10-f5126102be2d": {
+      "id": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+      "displayName": "SharePoint",
+      "dataSources": [
+        "sp_mastertasks",
+        "sp_actionitems",
+        "p2_kpientries",
+        "sp_scorerows",
+        "sp_pillarteams",
+        "sp_plantneeds",
+        "sp_vision"
+      ],
+      "dataSets": {
+        "https://urcivn.sharepoint.com/sites/PLANT2PORTAL": {
+          "dataSources": {
+            "sp_mastertasks": {
+              "tableName": "P2_MasterTasks"
+            },
+            "sp_actionitems": {
+              "tableName": "P2_ActionItems"
+            },
+            "p2_kpientries": {
+              "tableName": "P2_KpiEntries"
+            },
+            "sp_scorerows": {
+              "tableName": "P2_ScoreRows"
+            },
+            "sp_pillarteams": {
+              "tableName": "P2_PillarTeams"
+            },
+            "sp_plantneeds": {
+              "tableName": "P2_PlantNeeds"
+            },
+            "sp_vision": {
+              "tableName": "P2_Vision"
+            }
+          }
+        }
+      }
+    }
+  }
+}
