@@ -5,7 +5,8 @@ import ogsmUrl from "./assets/corporate-ogsm.png?inline";
 import { actionItems as seedActions, masterTasks as seedTasks, scoreRows as seedScoreRows } from "./data";
 import {
   deleteAction as deleteSharePointAction, deletePillarTeam as deleteSharePointPillarTeam,
-  deletePlantNeed as deleteSharePointPlantNeed, deleteTask as deleteSharePointTask,
+  deleteKpi as deleteSharePointKpi, deletePlantNeed as deleteSharePointPlantNeed,
+  deleteTask as deleteSharePointTask,
   deleteVision as deleteSharePointVision, loadSharePointData, normalizeWeeklyStatus,
   saveAction, saveKpi, savePillarTeam, savePlantNeed, saveScore, saveTask, saveVision,
 } from "./sharepoint";
@@ -14,7 +15,7 @@ import type {
   ScoreRow, TaskStatus, VisionItem,
 } from "./types";
 
-type Page = "home" | "dashboard" | "master" | "plan90" | "actions" | "pillarTeam" | "plantNeeds" | "vision";
+type Page = "home" | "dashboard" | "master" | "plan90" | "actions" | "pillarTeam" | "plantNeeds" | "scorecard" | "vision";
 
 const pages: { id: Page; label: string; icon: string }[] = [
   { id: "home", label: "Home", icon: "⌂" },
@@ -24,6 +25,7 @@ const pages: { id: Page; label: string; icon: string }[] = [
   { id: "actions", label: "Gap & Action", icon: "⚑" },
   { id: "pillarTeam", label: "Pillar Team", icon: "♟" },
   { id: "plantNeeds", label: "Business of Plant Needs", icon: "▤" },
+  { id: "scorecard", label: "Scorecard", icon: "▥" },
   { id: "vision", label: "Our Vision", icon: "✦" },
 ];
 
@@ -32,6 +34,7 @@ const months = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
+const scorecardMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function getIsoWeek(date: Date): number {
   const utcDate = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -167,6 +170,7 @@ export default function App() {
         setPillarTeam(data.pillarTeam);
         setPlantNeeds(data.plantNeeds);
         setVision(data.vision);
+        await syncScorecardForPlantNeeds(data.plantNeeds, data.kpis);
         if (data.portalErrors.length) setDataError(data.portalErrors.join(" "));
       } catch (error) {
         console.error("Unable to load SharePoint data.", error);
@@ -274,6 +278,64 @@ export default function App() {
       });
   }
 
+  async function syncScorecardForPlantNeeds(needs: PlantNeed[], existingKpis: KpiEntry[]) {
+    const needsByRecordId = new Map(
+      needs.filter((need) => need.recordId).map((need) => [need.recordId!, need]),
+    );
+    const existingByNeedMonth = new Map(
+      existingKpis
+        .filter((kpi) => kpi.plantNeedId)
+        .map((kpi) => [`${kpi.plantNeedId}:${kpi.month}`, kpi]),
+    );
+    let nextId = Math.max(0, ...existingKpis.map((kpi) => kpi.id)) + 1;
+    const next: KpiEntry[] = [];
+
+    for (const need of needs) {
+      if (!need.recordId) continue;
+      for (const month of scorecardMonths) {
+        const existing = existingByNeedMonth.get(`${need.recordId}:${month}`);
+        const base: KpiEntry = existing ?? {
+          id: nextId++,
+          year: need.year,
+          month,
+          pillar: "PRO",
+          name: need.iscTarget,
+          target: need.sl1Target,
+          value: null,
+          unit: "",
+          plantNeedId: need.recordId,
+          strategy: need.strategy,
+        };
+        next.push({
+          ...base,
+          year: need.year,
+          month,
+          name: need.iscTarget,
+          target: need.sl1Target,
+          plantNeedId: need.recordId,
+          strategy: need.strategy,
+        });
+      }
+    }
+
+    const stale = existingKpis.filter((kpi) =>
+      kpi.plantNeedId && !needsByRecordId.has(kpi.plantNeedId),
+    );
+    const previousById = new Map(existingKpis.map((kpi) => [kpi.id, kpi]));
+    const changed = next.filter((kpi) => {
+      const previous = previousById.get(kpi.id);
+      return !previous || JSON.stringify(previous) !== JSON.stringify(kpi);
+    });
+
+    setKpis(next);
+    await Promise.all([
+      ...changed.map(saveKpi),
+      ...stale.map(deleteSharePointKpi),
+    ]);
+    const data = await loadSharePointData();
+    setKpis(data.kpis);
+  }
+
   function saveScoreRows(next: ScoreRow[]) {
     setScoreRows(next);
     if (scoreSaveTimer.current !== undefined) window.clearTimeout(scoreSaveTimer.current);
@@ -306,7 +368,10 @@ export default function App() {
       return !previous || JSON.stringify(previous) !== JSON.stringify(item);
     }).map(savePlantNeed))
       .then(loadSharePointData)
-      .then((data) => setPlantNeeds(data.plantNeeds))
+      .then(async (data) => {
+        setPlantNeeds(data.plantNeeds);
+        await syncScorecardForPlantNeeds(data.plantNeeds, data.kpis);
+      })
       .catch((error: unknown) => setDataError(error instanceof Error ? error.message : "Unable to save Business of Plant Needs."));
   }
 
@@ -389,8 +454,13 @@ export default function App() {
   async function removePlantNeed(item: PlantNeed) {
     if (!window.confirm(`Delete plant need "${item.strategy}"?`)) return;
     try {
-      await deleteSharePointPlantNeed(item);
+      const relatedKpis = kpis.filter((kpi) => item.recordId && kpi.plantNeedId === item.recordId);
+      await Promise.all([
+        deleteSharePointPlantNeed(item),
+        ...relatedKpis.map(deleteSharePointKpi),
+      ]);
       setPlantNeeds((current) => current.filter((candidate) => candidate.id !== item.id));
+      setKpis((current) => current.filter((kpi) => kpi.plantNeedId !== item.recordId));
     } catch (error) {
       setDataError(error instanceof Error ? error.message : "Unable to delete the Plant Needs item.");
     }
@@ -538,7 +608,8 @@ export default function App() {
 
         {page === "home" && (
           <HomePage openDashboard={() => setPage("dashboard")} openPillarTeam={() => setPage("pillarTeam")}
-            openPlantNeeds={() => setPage("plantNeeds")} openVision={() => setPage("vision")} />
+            openPlantNeeds={() => setPage("plantNeeds")} openScorecard={() => setPage("scorecard")}
+            openVision={() => setPage("vision")} />
         )}
         {page === "dashboard" && (
           <Dashboard tasks={filteredTasks} actions={filteredActions} doneTasks={doneTasks} doingTasks={doingTasks}
@@ -556,6 +627,9 @@ export default function App() {
             id: Math.max(0, ...plantNeeds.map((item) => item.id)) + 1,
             year: yearFilter, strategy: "", iscTarget: "", sl1Target: "",
           })} onEdit={setEditingPlantNeed} onDelete={(item) => { void removePlantNeed(item); }} />
+        )}
+        {page === "scorecard" && (
+          <ScorecardPage rows={plantNeeds} kpis={kpis} year={yearFilter} onSave={saveKpis} />
         )}
         {page === "vision" && (
           <VisionPage rows={vision} onAdd={() => setEditingVision({
@@ -788,13 +862,15 @@ export default function App() {
   );
 }
 
-function HomePage({ openDashboard, openPillarTeam, openPlantNeeds, openVision }: {
-  openDashboard: () => void; openPillarTeam: () => void; openPlantNeeds: () => void; openVision: () => void;
+function HomePage({ openDashboard, openPillarTeam, openPlantNeeds, openScorecard, openVision }: {
+  openDashboard: () => void; openPillarTeam: () => void; openPlantNeeds: () => void;
+  openScorecard: () => void; openVision: () => void;
 }) {
   const cards = [
     { title: "Dashboard", text: "Track KPIs, PDCA progress, and action plans.", action: openDashboard, icon: "▦", tone: "blue" },
     { title: "Pillar Team", text: "View team members, responsibilities, and capability status.", action: openPillarTeam, icon: "♟", tone: "red" },
     { title: "Business of Plant Needs", text: "Review ISC Strategies, ISC Targets, and SL1 Targets.", action: openPlantNeeds, icon: "▤", tone: "gold" },
+    { title: "Scorecard", text: "Enter monthly KPI results for each plant need.", action: openScorecard, icon: "▥", tone: "blue" },
     { title: "Our Vision", text: "Review URC's vision, mission, and objectives.", action: openVision, icon: "✦", tone: "green" },
   ];
   return (
@@ -1045,57 +1121,68 @@ function StatusSelect({ status, label, onChange }: {
   );
 }
 
-function Scorecard({ filter, year, rows, onSave }: {
-  filter: "ALL" | Pillar; year: number; rows: ScoreRow[]; onSave: (next: ScoreRow[]) => void;
+function ScorecardPage({ rows, kpis, year, onSave }: {
+  rows: PlantNeed[]; kpis: KpiEntry[]; year: number; onSave: (next: KpiEntry[]) => void;
 }) {
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const allColumns: { key: "ehs" | "qa" | "pro" | "eng" | "isce" | "hr" | "project"; label: string; pill: Pillar }[] = [
-    { key: "ehs", label: "EHS", pill: "EHS" },
-    { key: "qa", label: "QA", pill: "QA" },
-    { key: "pro", label: "Production", pill: "PRO" },
-    { key: "eng", label: "Engineering", pill: "ENG" },
-    { key: "isce", label: "ISCE", pill: "ISCE" },
-    { key: "hr", label: "HR", pill: "HR" },
-    { key: "project", label: "Project", pill: "PROJECT" },
-  ];
-  const columns = allColumns.filter((column) => filter === "ALL" || column.pill === filter);
-  let visible = rows.filter((row) => (row.year ?? 2026) === year);
+  const visibleRows = rows.filter((row) => row.year === year);
 
-  if (visible.length === 0) {
-    visible = months.map((month) => ({ year, month, ehs: null, qa: null, pro: null, eng: null, isce: null, hr: null, project: null }));
-  }
-
-  function updateValue(month: string, key: typeof allColumns[number]["key"], value: string) {
-    let next = rows.filter((row) => (row.year ?? 2026) === year);
-    if (next.length === 0) next = visible;
-    next = next.map((row) => row.month === month ? { ...row, year, [key]: value === "" ? null : Number(value) } : row);
-    onSave([...rows.filter((row) => (row.year ?? 2026) !== year), ...next]);
+  function updateValue(need: PlantNeed, month: string, value: string) {
+    if (!need.recordId) return;
+    const existing = kpis.find((kpi) =>
+      kpi.plantNeedId === need.recordId && kpi.year === year && kpi.month === month,
+    );
+    const updated: KpiEntry = existing ? {
+      ...existing,
+      value: value === "" ? null : Number(value),
+    } : {
+      id: Math.max(0, ...kpis.map((kpi) => kpi.id)) + 1,
+      year,
+      month,
+      pillar: "PRO",
+      name: need.iscTarget,
+      target: need.sl1Target,
+      value: value === "" ? null : Number(value),
+      unit: "",
+      plantNeedId: need.recordId,
+      strategy: need.strategy,
+    };
+    onSave([
+      ...kpis.filter((kpi) => kpi.id !== updated.id),
+      updated,
+    ]);
   }
 
   return (
-    <section className="content-card">
+    <section className="content-card portal-content">
       <div className="card-toolbar">
-        <div><h2>Monthly Scorecard</h2><p>Plant 2 KPI performance, {year} · Edit values directly</p></div>
+        <div><h2>Monthly Scorecard</h2><p>Plant 2 KPI results for {year} · Enter monthly values directly</p></div>
       </div>
-      <div className="table-wrap score-table">
-        <table>
-          <thead><tr><th>Month</th>{columns.map((column) => <th key={column.key}>{column.label}</th>)}</tr></thead>
+      <div className="table-wrap scorecard-table">
+        <table className="portal-table">
+          <thead><tr><th>KPI / ISC Target</th><th>Strategy</th><th>SL1 Target</th>{scorecardMonths.map((month) => <th key={month}>{month}</th>)}</tr></thead>
           <tbody>
-            {visible.map((row) => (
-              <tr key={row.month}>
-                <td><strong>{row.month}</strong></td>
-                {columns.map((column) => (
-                  <td key={column.key}>
+            {visibleRows.map((need) => (
+              <tr key={need.id}>
+                <td><strong>{need.iscTarget || "—"}</strong></td>
+                <td>{need.strategy}</td>
+                <td>{need.sl1Target || "—"}</td>
+                {scorecardMonths.map((month) => {
+                  const kpi = kpis.find((item) =>
+                    item.plantNeedId === need.recordId && item.year === year && item.month === month,
+                  );
+                  return (
+                    <td key={month}>
                     <input
                       className="score-input"
                       type="number"
                       step="any"
-                      value={row[column.key] ?? ""}
+                      value={kpi?.value ?? ""}
                       placeholder="—"
-                      onChange={(event) => updateValue(row.month, column.key, event.target.value)}
+                      onChange={(event) => updateValue(need, month, event.target.value)}
                     />
                   </td>
-                ))}
+                  );
+                })}
               </tr>
             ))}
           </tbody>

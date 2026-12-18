@@ -190,6 +190,11 @@ tbody tr:hover { background: #fafcfd; }
 .action footer button { height: 32px; border: 1px solid #ccd6df; background: white; border-radius: 6px; color: #345169; }
 
 .score-table table { min-width: 800px; }
+.scorecard-table table { min-width: 1500px; }
+.scorecard-table th { text-align: center; }
+.scorecard-table th:first-child, .scorecard-table th:nth-child(2), .scorecard-table th:nth-child(3),
+.scorecard-table td:first-child, .scorecard-table td:nth-child(2), .scorecard-table td:nth-child(3) { text-align: left; }
+.scorecard-table td { text-align: center; }
 .score-input { width: 82px; height: 36px; text-align: center; border: 1px solid #e2e7ec; border-radius: 7px; background: #fff; color: #26374a; font-weight: 700; transition: .15s ease; }
 .score-input:hover { border-color: #dca0a0; }
 .score-input:focus { outline: none; border-color: #c52b2b; box-shadow: 0 0 0 3px rgba(197,43,43,.12); }

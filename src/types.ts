@@ -46,6 +46,8 @@ export interface KpiEntry {
   target: string;
   value: number | null;
   unit: string;
+  plantNeedId?: string;
+  strategy?: string;
 }
 
 export interface ScoreRow {

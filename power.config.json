@@ -16,7 +16,7 @@
       "dataSources": [
         "sp_mastertasks",
         "sp_actionitems",
-        "p2_kpientries",
+        "sp_scorecard",
         "sp_scorerows",
         "sp_pillarteams",
         "sp_plantneeds",
@@ -31,8 +31,8 @@
             "sp_actionitems": {
               "tableName": "P2_ActionItems"
             },
-            "p2_kpientries": {
-              "tableName": "P2_KpiEntries"
+            "sp_scorecard": {
+              "tableName": "P2_Scorecard"
             },
             "sp_scorerows": {
               "tableName": "P2_ScoreRows"

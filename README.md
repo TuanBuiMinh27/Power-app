@@ -21,7 +21,7 @@ SharePoint lists are on `https://urcivn.sharepoint.com/sites/PLANT2PORTAL`:
 
 - `P2_MasterTasks`
 - `P2_ActionItems`
-- `P2_KpiEntries`
+- `P2_Scorecard` — `PlantNeedId`, `Year`, `Month`, `Strategy`, `KPIName`, `Target`, `Value`, `Unit`
 - `P2_ScoreRows`
 - `P2_PillarTeams` — `Pillar`, `Name`, `BusinessLeadership`, `Responsibilities`, `DesiredLevel`, `QualificationStatus`
 - `P2_PlantNeeds` — `Year`, `Strategy`, `IscTarget`, `Sl1Target`

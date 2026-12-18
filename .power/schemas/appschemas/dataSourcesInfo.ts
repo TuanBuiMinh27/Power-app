@@ -12,13 +12,6 @@ export const dataSourcesInfo = {
     "dataSourceType": "Connector",
     "apis": {}
   },
-  "p2_kpientries": {
-    "tableId": "P2_KpiEntries",
-    "version": "",
-    "primaryKey": "ID",
-    "dataSourceType": "Connector",
-    "apis": {}
-  },
   "sp_mastertasks": {
     "tableId": "P2_MasterTasks",
     "version": "",
@@ -28,6 +21,13 @@ export const dataSourcesInfo = {
   },
   "sp_scorerows": {
     "tableId": "P2_ScoreRows",
+    "version": "",
+    "primaryKey": "ID",
+    "dataSourceType": "Connector",
+    "apis": {}
+  },
+  "sp_scorecard": {
+    "tableId": "P2_Scorecard",
     "version": "",
     "primaryKey": "ID",
     "dataSourceType": "Connector",

@@ -7,7 +7,7 @@ const client = getClient(dataSourcesInfo);
 const sources = {
   tasks: "sp_mastertasks",
   actions: "sp_actionitems",
-  kpis: "p2_kpientries",
+  kpis: "sp_scorecard",
   scores: "sp_scorerows",
   pillarTeam: "sp_pillarteams",
   plantNeeds: "sp_plantneeds",
@@ -57,6 +57,9 @@ type KpiRecord = {
   Target?: string;
   Value?: number;
   Unit?: string;
+  PlantNeedId?: string;
+  Strategy?: string;
+  KPIName?: string;
 };
 
 type ScoreRecord = {
@@ -105,7 +108,7 @@ const taskFields = [
   "Status", "Pic", "StartDate", "EndDate", "Progress", "WeeklyStatus", "ActualWeeklyStatus",
 ];
 const actionFields = ["ID", "Title", "Year", "Pillar", "Code", "Issue", "RootCause", "ActionText", "Pic", "DueDate", "Status"];
-const kpiFields = ["ID", "Title", "Year", "Month", "Pillar", "Name", "Target", "Value", "Unit"];
+const kpiFields = ["ID", "Title", "Year", "Month", "PlantNeedId", "Strategy", "KPIName", "Target", "Value", "Unit"];
 const scoreFields = ["ID", "Title", "Year", "Month", "Ehs", "Qa", "Pro", "Eng", "Isce", "Hr", "Project"];
 const pillarTeamFields = ["ID", "Title", "Pillar", "Name", "BusinessLeadership", "Responsibilities", "DesiredLevel", "QualificationStatus"];
 const plantNeedFields = ["ID", "Title", "Year", "Strategy", "IscTarget", "Sl1Target"];
@@ -223,10 +226,12 @@ function mapKpi(record: KpiRecord, index: number): KpiEntry {
     year: optionalNumber(record.Year) ?? new Date().getFullYear(),
     month: record.Month ?? "",
     pillar: (record.Pillar ?? "EHS") as KpiEntry["pillar"],
-    name: record.Name ?? "",
+    name: record.KPIName ?? record.Name ?? "",
     target: record.Target ?? "",
     value: optionalNumber(record.Value),
     unit: record.Unit ?? "",
+    plantNeedId: record.PlantNeedId || undefined,
+    strategy: record.Strategy ?? "",
   };
 }
 
@@ -319,8 +324,9 @@ function kpiPayload(kpi: KpiEntry) {
     Title: title(kpi.name, `${kpi.pillar} ${kpi.month}`),
     Year: kpi.year,
     Month: kpi.month,
-    Pillar: kpi.pillar,
-    Name: kpi.name,
+    PlantNeedId: kpi.plantNeedId ?? "",
+    Strategy: kpi.strategy ?? "",
+    KPIName: kpi.name,
     Target: kpi.target,
     Value: kpi.value,
     Unit: kpi.unit,
@@ -459,6 +465,10 @@ export async function saveKpi(kpi: KpiEntry) {
   }
   const result = await client.createRecordAsync(sources.kpis, kpiPayload(kpi));
   requiredData(result, "Create KPI");
+}
+
+export async function deleteKpi(kpi: KpiEntry) {
+  await deleteRecord(sources.kpis, kpi.recordId, "Delete KPI");
 }
 
 export async function saveScore(row: ScoreRow) {
